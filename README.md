@@ -1,6 +1,6 @@
-# Behavioural fingerprints of Polymarket traders
+# Behavioral fingerprints of Polymarket traders
 
-Code for the CS230 final project "Behavioural Fingerprints of Polymarket Traders: Self-Supervised Wallet
+Code for the CS230 final project "Behavioral Fingerprints of Polymarket Traders: Self-Supervised Wallet
 Embeddings" (Shen Wang, Stanford, Fall 2026).
 
 A window of 64 consecutive orders from one wallet is mapped to a 32-dimensional embedding by a
@@ -46,7 +46,7 @@ when available, otherwise the CPU.
 | Table 1: main result | `wallet_final.py baselines`, `wallet_wrapup.py` (recent weights), `wallet_round4.py` (seeds) |
 | Table 2: order of trades | `wallet_arch.py` |
 | Table 2: width, GRU against pooled | `wallet_sweep.py --long` |
-| Table 2: temperature, depth, dropout, batch size, normalisation, schedule, attention, steps, window length | `wallet_sweep2.py` (`train`, `--round2`, `--round3`) |
+| Table 2: temperature, depth, dropout, batch size, normalization, schedule, attention, steps, window length | `wallet_sweep2.py` (`train`, `--round2`, `--round3`) |
 | Table 2: positive pairs; seeds; number of training wallets (Figure 1b) | `wallet_round4.py` |
 | Table 2: 64-order pieces averaged against longer windows | `wallet_window_check.py` |
 | Table 2 and Appendix: market category; more orders per query for each encoder | `wallet_round5.py` |
