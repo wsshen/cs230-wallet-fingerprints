@@ -13,14 +13,17 @@ closest stored reference embedding among 3,936 wallets.
 ## Data
 
 The data are not in this repository. They are public records from Polymarket's Gamma (markets) and Data
-(trades, activity) APIs, and the collection scripts are not included. The code expects these in the working
-directory:
+(trades, activity) APIs and from public Polygon nodes. The collection scripts use the standard library only,
+need no account or key, and can be interrupted and rerun. They write to the working directory:
 
-| Path | Content |
-|---|---|
-| `data2/` | market sample: every trade in 2,032 resolved markets |
-| `data3/` | wallet histories: recent trades of the 4,000 most active wallets, and market metadata |
-| `data4/` | deposit and withdrawal records used for the funding check |
+| Script | Writes | Content |
+|---|---|---|
+| `collect.py` | `data2/` | market sample: every trade in about 2,000 resolved binary markets, sampled evenly by month |
+| `collect_wallets.py` | `data3/` | wallet histories: recent trades in all markets of the wallets in `wallets.csv`, and the outcomes of those markets |
+| `collect_funding.py` | `data4/` | deposit and withdrawal records of the wallets in `funding_pairs.csv`, for the funding check |
+
+Because the pulls take the most recent trades at the time they run, a new collection will not reproduce the
+report's dataset exactly.
 
 From these, `build_dataset.py`, `build_dataset2.py` and `build_categories.py` create the arrays the other
 scripts read (`nn_data*.npz`, `hist_cache.npz`, `market_category.npz`). Checkpoints and embeddings go to
@@ -36,6 +39,7 @@ when available, otherwise the CPU.
 | Report | Scripts |
 |---|---|
 | Preliminary study (Introduction): past profit does not persist; wallet history does not improve a price-move model | `prelim.py`, `prelim2.py`; `build_dataset.py`, `build_dataset2.py`, `train2.py`, `report2.py` |
+| Dataset: collection | `collect.py`, `collect_wallets.py`, `collect_funding.py` |
 | Dataset: wallet selection, orders, features, market categories, statistics | `select_wallets.py`, `build_dataset2.py`, `build_categories.py`, `wallet_types.py` (class `Hist`), `report_extras.py stats` |
 | Encoders E1 (GRU), E2 (pooled), E3 (attention); loss; pair sampling | `wallet_types.py` (E1 and the first pooled encoder), `wallet_sweep2.py` (`Encoder2`: E2 and E3), `wallet_round4.py` (`pair_offsets`) |
 | Hand-built baselines B1 and B2, LDA distance | `wallet_tests.py` |
@@ -57,7 +61,9 @@ when available, otherwise the CPU.
 ## Order of running
 
 ```
-python3 select_wallets.py data2           # the 4,000 most active wallets of the market sample
+python3 collect.py                        # market sample -> data2/
+python3 select_wallets.py data2           # the 4,000 most active wallets of the market sample -> wallets.csv
+python3 collect_wallets.py                # their trade histories -> data3/
 python3 build_dataset.py data2            # market-sample orders
 python3 build_dataset2.py                 # wallet histories -> hist_cache.npz
 python3 build_categories.py               # market categories
@@ -79,7 +85,9 @@ python3 wallet_final.py split --mode order
 python3 wallet_final.py split --mode market
 python3 wallet_final.py downstream
 python3 wallet_final.py unseen
-python3 make_funding_pairs.py           # then the funding records are collected into data4/
+python3 make_funding_pairs.py           # pairs to check -> funding_pairs.csv
+python3 collect_funding.py --check      # quick test of the data sources
+python3 collect_funding.py              # funding records -> data4/
 python3 analyze_funding.py
 python3 wallet_sweep2.py train --round3 && python3 wallet_sweep2.py report --round3
 python3 wallet_wrapup.py
