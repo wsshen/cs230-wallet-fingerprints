@@ -1,0 +1,16 @@
+# data, checkpoints and derived arrays are not part of the repository
+data*/
+ckpt*/
+hist_parts/
+*.npz
+*.npy
+*.pt
+*.csv
+*.csv.gz
+*.jsonl
+markets_tried.txt
+__pycache__/
+.venv/
+.DS_Store
+*.png
+results.pdf
